@@ -8,50 +8,14 @@ public class Dish {
     private final String name;
     private final String description;
     private final Region region;
-    private final Duration prepationTime;
+    private final Duration preparationTime ;
 
-    private Dish(Builder builder) {
-        this.id = builder.id;
-        this.name = builder.name;
-        this.description = builder.description;
-        this.region = builder.region;
-        this.prepationTime = builder.prepationTime;
-    }
-
-    public static class Builder {
-
-        private final Long id;
-        private final String name;
-        private String description = "";
-        private Region region = null;
-        private Duration prepationTime = Duration.ZERO;
-
-        public Builder (Long id, String name){
-            this.id = id;
-            this.name = name;
-        }
-
-        public Builder description(String description){
-            this.description = description;
-
-            return this;
-        }
-
-        public Builder region(Region region){
-            this.region = region;
-
-            return this;
-        }
-
-        public Builder prepationTime(Duration prepationTime){
-            this.prepationTime = prepationTime;
-
-            return this;
-        }
-
-        public Dish dish(){
-            return new Dish(this);
-        }
+    public Dish(Long id, String name, String description, Region region, Duration preparationTime ) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.region = region;
+        this.preparationTime  = preparationTime ;
     }
 
     public Long getId() {
@@ -69,9 +33,8 @@ public class Dish {
     public Region getRegion() {
         return region;
     }
-
-    public Duration getPrepationTime() {
-        return prepationTime;
+    public Duration getPreparationTime () {
+        return preparationTime;
     }
 
     @Override

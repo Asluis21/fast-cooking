@@ -10,8 +10,8 @@ import org.glassfish.jersey.server.ResourceConfig;
 
 import com.fastcooking.dishes.filter.CorsFilter;
 import com.fastcooking.dishes.resource.DishResource;
-import com.fastcooking.dishes.service.DishServiceImpl;
 import com.fastcooking.dishes.util.AppBinder;
+import com.fastcooking.dishes.util.ObjectMapperImpl;
 
 public class RestApplication {
 
@@ -21,20 +21,18 @@ public class RestApplication {
         
         ResourceConfig resourceConfig = new ResourceConfig();
 
-        DishResource dishResource = new DishResource(new DishServiceImpl());
-
         resourceConfig
-            .register(dishResource)
+            .register(DishResource.class)
             .register(JacksonFeature.class)
             .register(CorsFilter.class)
-            .register(new AppBinder());
+            .register(new AppBinder())
+            .register(new ObjectMapperImpl());
 
         HttpServer server = GrizzlyHttpServerFactory.createHttpServer(URI.create(URL), resourceConfig);
 
         System.out.println("Running....");
         
         System.in.read();   
-
 
         server.shutdownNow();
 

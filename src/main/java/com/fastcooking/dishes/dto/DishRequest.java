@@ -2,7 +2,7 @@ package com.fastcooking.dishes.dto;
 
 import java.time.Duration;
 
-import javax.swing.plaf.synth.Region;
+import com.fastcooking.dishes.entity.Region;
 
 public record DishRequest(
     String name,
