@@ -1,0 +1,159 @@
+package com.fastcooking.dishes.repository;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+
+import javax.sql.DataSource;
+
+import com.fastcooking.dishes.entity.Dish;
+import com.fastcooking.dishes.entity.Region;
+
+import jakarta.inject.Inject;
+
+public class JdbcDishRepository implements DishRepository{
+    
+    private final DataSource ds;
+
+    @Inject
+    public JdbcDishRepository(DataSource ds) {
+        this.ds = ds;
+    }
+
+    @Override
+    public boolean deleteById(Long id) {
+
+        String sql = "DELETE FROM dish WHERE id = ?";
+
+        try (Connection c = ds.getConnection();
+            PreparedStatement ps = c.prepareStatement(sql)) {
+            
+            ps.setLong(1, id);
+            int rowsDeleted = ps.executeUpdate();
+
+            return rowsDeleted > 0;
+            
+        } catch (SQLException e) {
+            throw new RuntimeException("Error deleting a dish", e);
+        }
+    }
+
+    @Override
+    public List<Dish> findAll() {
+        String sql = "SELECT id, name, description, region, preparation_time FROM dish ORDER BY id";
+
+        try (Connection c = ds.getConnection();
+            PreparedStatement ps = c.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();) {
+            
+            List<Dish> list = new ArrayList<>();
+            while (rs.next()) { 
+                list.add(map(rs));
+            }
+            return list;
+        } catch (SQLException e) {
+            throw new RuntimeException("Error finding dishes", e);
+        }
+    }
+
+    private Dish map(ResultSet rs) throws SQLException{
+        return new Dish(rs.getLong("id"), 
+            rs.getString("name"), 
+            rs.getString("description"), 
+            Region.valueOf(rs.getString("region")), 
+            Duration.ofMinutes(rs.getLong("preparation_time")));
+    }
+
+    @Override
+    public Optional<Dish> findById(Long id) {
+        
+        String sql = "SELECT id, name, description, region, preparation_time FROM dish WHERE id = ?";
+
+        try (Connection c = ds.getConnection();
+            PreparedStatement ps = c.prepareStatement(sql)) {
+            
+            ps.setLong(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                
+                if (rs.next()) {
+                    return Optional.of(map(rs));
+                }
+                
+                return Optional.empty();
+            }
+            
+        } catch (SQLException e) {
+            throw new RuntimeException("Error finding the dish", e);
+        }
+    }
+
+    @Override
+    public Dish save(Dish dish) {
+
+        String sql;
+        boolean editMode = dish.getId() != null;
+    
+        if (editMode) {
+            sql = """
+                UPDATE dish 
+                SET name = ?, description = ?, region = ?, preparation_time = ?
+                WHERE id = ?
+                """;
+        }else{
+            sql = "INSERT INTO dish(name, description, region, preparation_time) VALUES (?,?,?,?)";
+        }
+        
+
+        try (Connection c = ds.getConnection();
+            PreparedStatement ps = editMode ? c.prepareStatement(sql) : c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        ) {
+
+            ps.setString(1, dish.getName());
+            ps.setString(2, dish.getDescription());
+            ps.setString(3, dish.getRegion().name());
+            ps.setLong(4, dish.getPreparationTime().toMinutes());
+
+            if (editMode) {
+                ps.setLong(5, dish.getId());
+            }
+
+            int rowsUpdated = ps.executeUpdate();
+
+            if(rowsUpdated == 0) {
+                throw new NoSuchElementException("Dish " + dish.getId() +" not found");
+            }
+            
+            if (editMode) {
+                return dish;
+            }
+
+            
+
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+
+                if(rs.next()){
+                    return new Dish(
+                        rs.getLong("id"), 
+                        dish.getName(), 
+                        dish.getDescription(), 
+                        dish.getRegion(), 
+                        dish.getPreparationTime());
+                }
+
+                throw new SQLException("No id returned");        
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error saving dish", e);
+        }
+    }
+
+    
+}

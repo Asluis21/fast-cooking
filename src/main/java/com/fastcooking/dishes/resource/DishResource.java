@@ -23,8 +23,8 @@ import jakarta.ws.rs.core.UriBuilder;
 import jakarta.ws.rs.core.UriInfo;
 
 @Path("/dishes")
-@Produces(MediaType.APPLICATION_JSON)
-@Consumes (MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON + ";charset=UTF-8")
+@Consumes(MediaType.APPLICATION_JSON + ";charset=UTF-8")
 public class DishResource {
     
     private final DishService dishService;
@@ -48,15 +48,15 @@ public class DishResource {
     @POST 
     public Response create(DishRequest request, @Context UriInfo uriInfo){
         
-        Long id = dishService.create(request).id();
+        DishResponse dishCreated = dishService.create(request);
 
         UriBuilder builder =  uriInfo.getAbsolutePathBuilder();
-        builder.path(id.toString());
+        builder.path(dishCreated.id().toString());
         URI location = builder.build();
         
         return Response
             .created(location)
-            .entity(request)
+            .entity(dishCreated)
             .build();
         
     }
@@ -65,9 +65,9 @@ public class DishResource {
     @Path ("/{id}")
     public Response update(@PathParam("id") Long id, DishRequest request){
         
-        dishService.update(id, request);
-    
-        return Response.ok(request).build();
+        DishResponse dishUpdated = dishService.update(id, request);
+
+        return Response.ok(dishUpdated).build();
     }
 
     @DELETE 

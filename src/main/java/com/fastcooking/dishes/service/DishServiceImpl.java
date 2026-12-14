@@ -1,45 +1,67 @@
 package com.fastcooking.dishes.service;
 
-import java.time.Duration;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
 import com.fastcooking.dishes.dto.DishRequest;
 import com.fastcooking.dishes.dto.DishResponse;
-import com.fastcooking.dishes.entity.Region;
+import com.fastcooking.dishes.entity.Dish;
+import com.fastcooking.dishes.mapper.DishMapper;
+import com.fastcooking.dishes.repository.DishRepository;
+
+import jakarta.inject.Inject;
+import jakarta.ws.rs.NotFoundException;
 
 public class DishServiceImpl implements DishService{
 
+    private DishRepository dishRepository;
+
+    @Inject
+    public DishServiceImpl(DishRepository dishRepository) {
+        this.dishRepository = dishRepository;
+    }
+
     @Override
     public DishResponse create(DishRequest request) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'createDish'");
+        Dish saved = dishRepository.save(DishMapper.toEntity(request));
+        return DishMapper.toResponse(saved);
     }
 
     @Override
     public DishResponse update(Long id, DishRequest request) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'upadteDish'");
+        try {
+            Dish saved = dishRepository.save(DishMapper.toEntity(id, request));
+            return DishMapper.toResponse(saved);
+        } catch (NoSuchElementException e) {
+            throw new NotFoundException(e.getMessage());   // Jersey turns this into HTTP 404
+        }
     }
 
     @Override
     public void delete(Long id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'deleteDish'");
+        if(!dishRepository.deleteById(id)) {
+            throw new NotFoundException("Dish " + id + " not found");
+        }
     }
 
     @Override
     public DishResponse findById(Long id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findById'");
+        
+        Optional<Dish> dishOptional = dishRepository.findById(id);
+
+        if(dishOptional.isPresent()){
+            return DishMapper.toResponse(dishOptional.get());
+        }
+
+        throw new NotFoundException("Dish " + id + " not found");
     }
 
     @Override
     public List<DishResponse> findAll() {
-        
-        return List.of(
-            new DishResponse(1L, "Lomo Saltado", "Plato sencillo", Region.COSTA, Duration.ofHours(2)),
-            new DishResponse(2L, "Aji de Gallina", "Plato medio", Region.COSTA, Duration.ofHours(1))
-        );
+        return dishRepository.findAll().stream()
+            .map(DishMapper::toResponse)
+            .toList();
     }
     
 }
