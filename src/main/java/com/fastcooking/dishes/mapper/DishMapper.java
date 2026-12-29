@@ -24,7 +24,7 @@ public final class DishMapper {
             request.name(),
             request.description(),
             request.region(),
-            request.preparationTime()
+            request.preparationTimeMinutes()
         );
     }
 
@@ -37,7 +37,7 @@ public final class DishMapper {
             dish.getName(),
             dish.getDescription(),
             dish.getRegion(),
-            dish.getPreparationTime()
+            dish.getPreparationTimeMinutes()
         );
     }
 }

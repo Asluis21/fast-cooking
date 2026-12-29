@@ -1,21 +1,19 @@
 package com.fastcooking.dishes.entity;
 
-import java.time.Duration;
-
 public class Dish {
     
     private final Long id;
     private final String name;
     private final String description;
     private final Region region;
-    private final Duration preparationTime ;
+    private final Integer preparationTimeMinutes ;
 
-    public Dish(Long id, String name, String description, Region region, Duration preparationTime ) {
+    public Dish(Long id, String name, String description, Region region, Integer preparationTimeMinutes ) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.region = region;
-        this.preparationTime  = preparationTime ;
+        this.preparationTimeMinutes  = preparationTimeMinutes ;
     }
 
     public Long getId() {
@@ -33,8 +31,8 @@ public class Dish {
     public Region getRegion() {
         return region;
     }
-    public Duration getPreparationTime () {
-        return preparationTime;
+    public Integer getPreparationTimeMinutes () {
+        return preparationTimeMinutes;
     }
 
     @Override

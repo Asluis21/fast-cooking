@@ -5,7 +5,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -68,7 +67,7 @@ public class JdbcDishRepository implements DishRepository{
             rs.getString("name"), 
             rs.getString("description"), 
             Region.valueOf(rs.getString("region")), 
-            Duration.ofMinutes(rs.getLong("preparation_time")));
+            rs.getInt("preparation_time"));
     }
 
     @Override
@@ -119,7 +118,7 @@ public class JdbcDishRepository implements DishRepository{
             ps.setString(1, dish.getName());
             ps.setString(2, dish.getDescription());
             ps.setString(3, dish.getRegion().name());
-            ps.setLong(4, dish.getPreparationTime().toMinutes());
+            ps.setInt(4, dish.getPreparationTimeMinutes());
 
             if (editMode) {
                 ps.setLong(5, dish.getId());
@@ -145,7 +144,7 @@ public class JdbcDishRepository implements DishRepository{
                         dish.getName(), 
                         dish.getDescription(), 
                         dish.getRegion(), 
-                        dish.getPreparationTime());
+                        dish.getPreparationTimeMinutes());
                 }
 
                 throw new SQLException("No id returned");        

@@ -8,6 +8,8 @@ import com.fastcooking.dishes.dto.DishResponse;
 import com.fastcooking.dishes.service.DishService;
 
 import jakarta.inject.Inject;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -46,7 +48,7 @@ public class DishResource {
     }
 
     @POST 
-    public Response create(DishRequest request, @Context UriInfo uriInfo){
+    public Response create(@Valid @NotNull DishRequest request, @Context UriInfo uriInfo){
         
         DishResponse dishCreated = dishService.create(request);
 
@@ -63,7 +65,7 @@ public class DishResource {
 
     @PUT 
     @Path ("/{id}")
-    public Response update(@PathParam("id") Long id, DishRequest request){
+    public Response update(@PathParam("id") Long id, @Valid @NotNull DishRequest request){
         
         DishResponse dishUpdated = dishService.update(id, request);
 

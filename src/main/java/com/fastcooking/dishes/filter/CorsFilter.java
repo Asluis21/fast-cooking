@@ -23,7 +23,7 @@ public class CorsFilter implements ContainerResponseFilter {
         
         String origin = req.getHeaderString("origin");
 
-        if (origins.contains(origin)) {
+        if (origin != null && origins.contains(origin)) {
 
             res.getHeaders().add("Vary", "Origin");
 
