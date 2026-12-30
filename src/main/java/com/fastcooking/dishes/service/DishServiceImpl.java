@@ -7,6 +7,7 @@ import java.util.Optional;
 import com.fastcooking.dishes.dto.DishRequest;
 import com.fastcooking.dishes.dto.DishResponse;
 import com.fastcooking.dishes.entity.Dish;
+import com.fastcooking.dishes.entity.Region;
 import com.fastcooking.dishes.mapper.DishMapper;
 import com.fastcooking.dishes.repository.DishRepository;
 
@@ -62,6 +63,16 @@ public class DishServiceImpl implements DishService{
         return dishRepository.findAll().stream()
             .map(DishMapper::toResponse)
             .toList();
+
     }
+
+	@Override
+	public List<DishResponse> findByRegion(Region region) {
+		
+        return dishRepository.findByRegion(region)
+            .stream()
+            .map(DishMapper::toResponse)
+            .toList();
+	}
     
 }

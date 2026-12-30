@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.fastcooking.dishes.dto.DishRequest;
 import com.fastcooking.dishes.dto.DishResponse;
+import com.fastcooking.dishes.entity.Region;
 import com.fastcooking.dishes.service.DishService;
 
 import jakarta.inject.Inject;
@@ -18,6 +19,7 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -37,7 +39,12 @@ public class DishResource {
     }
 
     @GET 
-    public List<DishResponse> findAll(){
+    public List<DishResponse> findAll(@QueryParam("region") Region region){
+
+        if (region != null) {
+            return  dishService.findByRegion(region);
+        }
+        
         return dishService.findAll();
     }
 
