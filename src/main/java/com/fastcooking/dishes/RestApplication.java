@@ -9,6 +9,7 @@ import org.glassfish.jersey.jackson.JacksonFeature;
 import org.glassfish.jersey.server.ResourceConfig;
 
 import com.fastcooking.dishes.exception.ValidationExceptionMapper;
+import com.fastcooking.dishes.exception.ValidationRegionExceptionMapper;
 import com.fastcooking.dishes.filter.CorsFilter;
 import com.fastcooking.dishes.resource.DishResource;
 import com.fastcooking.dishes.util.AppBinder;
@@ -29,7 +30,9 @@ public class RestApplication {
             .register(CorsFilter.class)
             .register(new AppBinder())
             .register(new ObjectMapperImpl())
-            .register(ValidationExceptionMapper.class);
+            .register(ValidationExceptionMapper.class)
+            .register(ValidationRegionExceptionMapper.class);
+
 
         HttpServer server = GrizzlyHttpServerFactory.createHttpServer(URI.create(URL), resourceConfig);
 

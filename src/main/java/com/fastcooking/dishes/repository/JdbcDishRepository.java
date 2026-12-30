@@ -154,5 +154,36 @@ public class JdbcDishRepository implements DishRepository{
         }
     }
 
+	@Override
+	public List<Dish> findByRegion(Region region) {
+        
+        String queryFindByRegion = "SELECT id, name, description, region, preparation_time FROM dish WHERE region = ? ORDER BY id";
+
+        try (
+            Connection c = ds.getConnection();
+            PreparedStatement ps = c.prepareStatement(queryFindByRegion);
+        ) {
+            ps.setString(1, region.name());
+
+            try (ResultSet rs = ps.executeQuery();) {
+    
+                List<Dish> dishes = new ArrayList<>();
+                while (rs.next()) {
+                    dishes.add(map(rs));
+                }
+                
+                return dishes;
+                
+            } catch (SQLException e) {
+                throw new NoSuchElementException("Dishes from " + region +" not found");
+            }
+            
+
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Error finding dishes by region", e);
+        }
+	}
+
     
 }

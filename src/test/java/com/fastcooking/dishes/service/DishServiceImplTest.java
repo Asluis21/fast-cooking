@@ -24,14 +24,28 @@ class DishServiceImplTest {
     class InMemoryDishRepository implements DishRepository {
 
         Map<Long, Dish> dishes = new HashMap<>();
+        private long lastId = 0;
 
         InMemoryDishRepository(){
-                dishes.put(1L, new Dish(
-                1L,
+
+            long id = ++lastId;
+
+            dishes.put(id, new Dish(
+                id,
                 "ceviche", 
                 "pescado marinado con limon", 
                 Region.COSTA, 
                 30
+            ));
+
+            id = ++lastId;
+            
+            dishes.put(id, new Dish(
+                id,
+                "Pachamanca", 
+                "Turbeculos y carnes enterrados con hiervas y cuviertos de piedras", 
+                Region.SIERRA, 
+                480
             ));
         }
 
@@ -52,7 +66,7 @@ class DishServiceImplTest {
 
             if(dish.getId() != null && !dishes.containsKey(dish.getId())) throw new NoSuchElementException();
 
-            Long nextId = dish.getId() == null ? 2 : dish.getId();
+            Long nextId = dish.getId() == null ? ++lastId : dish.getId();
             
             Dish newDish = new Dish( 
                 nextId,
@@ -72,6 +86,16 @@ class DishServiceImplTest {
 			Dish removedDish = dishes.remove(id);
 
             return removedDish != null;
+		}
+
+		@Override
+		public List<Dish> findByRegion(Region region) {
+			
+            return dishes
+                .values()
+                .stream()
+                .filter(d -> d.getRegion() == region)
+                .toList();
 		}
 
     }
@@ -97,16 +121,17 @@ class DishServiceImplTest {
         DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
 
         NotFoundException notFoundExceptionResult = assertThrows(NotFoundException.class, 
-            () -> dishService.findById(2L));
+            () -> dishService.findById(99L));
 
-        assertEquals("Dish 2 not found", notFoundExceptionResult.getMessage());
+        assertEquals("Dish 99 not found", notFoundExceptionResult.getMessage());
     }
 
     @Test
     void createReturnsDishWithNewId(){
 
-        DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
-
+        InMemoryDishRepository repository = new InMemoryDishRepository();
+        DishService dishService = new DishServiceImpl(repository);
+        
         DishRequest newDish = new DishRequest(
             "arroz con pollo", 
             "arroz con salsa verde y pollo frito", 
@@ -116,7 +141,7 @@ class DishServiceImplTest {
 
         DishResponse savedDish = dishService.create(newDish);
 
-        assertEquals(Long.valueOf(2), savedDish.id());
+        assertEquals(repository.lastId, savedDish.id());
         assertEquals("arroz con pollo", savedDish.name());
         assertEquals("arroz con salsa verde y pollo frito", savedDish.description());
         assertEquals(Region.COSTA, savedDish.region());
@@ -184,6 +209,19 @@ class DishServiceImplTest {
 
         assertEquals("Dish 1 not found", notFoundExceptionResult.getMessage());
 
+    }
 
+    @Test
+    void findByRegionReturnFilteredDishes(){
+
+        DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
+
+        List<DishResponse> dishes = dishService.findByRegion(Region.SIERRA);
+
+        assertEquals(1, dishes.size());
+
+        for (DishResponse dishResponse : dishes) {
+            assertEquals(Region.SIERRA, dishResponse.region());
+        }
     }
 }
