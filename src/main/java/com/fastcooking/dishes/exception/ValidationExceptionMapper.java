@@ -24,10 +24,9 @@ public class ValidationExceptionMapper implements ExceptionMapper<ConstraintViol
             errors.put(field, v.getMessage());
         }
 
-
         return Response
             .status(Status.BAD_REQUEST)
-            .entity(Map.of("errosr", errors))
+            .entity(Map.of("errors", errors))
             .build();
 
 	}

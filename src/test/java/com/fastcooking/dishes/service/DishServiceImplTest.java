@@ -1,0 +1,189 @@
+package com.fastcooking.dishes.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+
+import com.fastcooking.dishes.dto.DishRequest;
+import com.fastcooking.dishes.dto.DishResponse;
+import com.fastcooking.dishes.entity.Dish;
+import com.fastcooking.dishes.entity.Region;
+import com.fastcooking.dishes.repository.DishRepository;
+
+import jakarta.ws.rs.NotFoundException;
+
+class DishServiceImplTest {
+
+    class InMemoryDishRepository implements DishRepository {
+
+        Map<Long, Dish> dishes = new HashMap<>();
+
+        InMemoryDishRepository(){
+                dishes.put(1L, new Dish(
+                1L,
+                "ceviche", 
+                "pescado marinado con limon", 
+                Region.COSTA, 
+                30
+            ));
+        }
+
+		@Override
+		public List<Dish> findAll() {
+			// TODO Auto-generated method stub
+			throw new UnsupportedOperationException("Unimplemented method 'findAll'");
+		}
+
+		@Override
+		public Optional<Dish> findById(Long id) {
+            
+            return Optional.ofNullable(dishes.get(id));
+		}
+
+		@Override
+		public Dish save(Dish dish) {
+
+            if(dish.getId() != null && !dishes.containsKey(dish.getId())) throw new NoSuchElementException();
+
+            Long nextId = dish.getId() == null ? 2 : dish.getId();
+            
+            Dish newDish = new Dish( 
+                nextId,
+                dish.getName(),
+                dish.getDescription(),
+                dish.getRegion(),
+                dish.getPreparationTimeMinutes()
+            );
+
+            dishes.put(nextId, newDish);
+
+            return newDish;
+		}
+
+		@Override
+		public boolean deleteById(Long id) {
+			Dish removedDish = dishes.remove(id);
+
+            return removedDish != null;
+		}
+
+    }
+
+    @Test
+    void findByIdReturnsADish(){
+
+        DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
+
+        DishResponse dishFound = dishService.findById(1L);
+
+        assertEquals(Long.valueOf(1L), dishFound.id());
+        assertEquals("ceviche", dishFound.name());
+        assertEquals("pescado marinado con limon", dishFound.description());
+        assertEquals(Region.COSTA, dishFound.region());
+        assertEquals(Integer.valueOf(30), dishFound.preparationTimeMinutes());
+
+    }
+    
+    @Test
+    void findByIdThrowsNotFoundWhenMissing (){
+
+        DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
+
+        NotFoundException notFoundExceptionResult = assertThrows(NotFoundException.class, 
+            () -> dishService.findById(2L));
+
+        assertEquals("Dish 2 not found", notFoundExceptionResult.getMessage());
+    }
+
+    @Test
+    void createReturnsDishWithNewId(){
+
+        DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
+
+        DishRequest newDish = new DishRequest(
+            "arroz con pollo", 
+            "arroz con salsa verde y pollo frito", 
+            Region.COSTA, 
+            60
+        );
+
+        DishResponse savedDish = dishService.create(newDish);
+
+        assertEquals(Long.valueOf(2), savedDish.id());
+        assertEquals("arroz con pollo", savedDish.name());
+        assertEquals("arroz con salsa verde y pollo frito", savedDish.description());
+        assertEquals(Region.COSTA, savedDish.region());
+        assertEquals(Integer.valueOf(60), savedDish.preparationTimeMinutes());
+    }
+
+    @Test
+    void updateThrowsNotFoundWhenMissing (){
+        
+        DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
+
+        DishRequest updateDish = new DishRequest(
+            "arroz con pollo", 
+            "arroz con salsa verde y pollo frito", 
+            Region.COSTA, 
+            60
+        );
+
+        assertThrows(NotFoundException.class, () -> {
+            dishService.update(99L, updateDish);
+        });
+    }
+    
+    @Test
+    void updateDishChangeValues (){
+        
+        DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
+
+        DishRequest updateDish = new DishRequest(
+            "ceviche", 
+            "Pescado crudo con limon y condimentos", 
+            Region.COSTA, 
+            10
+        );
+
+        DishResponse dishResponse = dishService.update(1L, updateDish);
+        
+        assertEquals(Long.valueOf(1L), dishResponse.id());
+        assertEquals(updateDish.name(), dishResponse.name());
+        assertEquals(updateDish.description(), dishResponse.description());
+        assertEquals(updateDish.region(), dishResponse.region());
+        assertEquals(updateDish.preparationTimeMinutes(), dishResponse.preparationTimeMinutes());
+
+    }
+
+    @Test
+    void deleteThrowsNotFoundWhenMissing (){
+        
+        DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
+
+        assertThrows(NotFoundException.class, () -> {
+            dishService.delete(99L);
+        });
+    }
+    
+    @Test
+    void deleteRemovesTheDish (){
+        
+        DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
+
+        dishService.delete(1L);
+        
+        NotFoundException notFoundExceptionResult = assertThrows(NotFoundException.class, 
+            () -> dishService.findById(1L));
+
+        assertEquals("Dish 1 not found", notFoundExceptionResult.getMessage());
+
+
+    }
+}
