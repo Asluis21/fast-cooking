@@ -59,20 +59,23 @@ public class DishServiceImpl implements DishService{
     }
 
     @Override
-    public List<DishResponse> findAll() {
-        return dishRepository.findAll().stream()
-            .map(DishMapper::toResponse)
-            .toList();
-
-    }
-
-	@Override
-	public List<DishResponse> findByRegion(Region region) {
-		
-        return dishRepository.findByRegion(region)
+    public List<DishResponse> findAll(int page, int size) {
+        
+        return dishRepository
+            .findAll(page, size)
             .stream()
             .map(DishMapper::toResponse)
             .toList();
-	}
+    }
+
+    @Override
+    public List<DishResponse> findByRegion(Region region, int page, int size) {
+        
+        return dishRepository
+            .findByRegion(region, page, size)
+            .stream()
+            .map(DishMapper::toResponse)
+            .toList();
+    }
     
 }

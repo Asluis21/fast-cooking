@@ -8,10 +8,11 @@ import com.fastcooking.dishes.entity.Region;
 
 public interface DishService {
     
-    List<DishResponse> findAll();
     DishResponse create (DishRequest request);
     DishResponse update (Long id, DishRequest request);
     void delete (Long id);
     DishResponse findById(Long id);
-    List<DishResponse> findByRegion(Region region);
+    List<DishResponse> findAll(int page, int size);
+    List<DishResponse> findByRegion(Region region, int page, int size);
+
 }

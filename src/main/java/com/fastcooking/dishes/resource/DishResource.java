@@ -10,9 +10,12 @@ import com.fastcooking.dishes.service.DishService;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
@@ -38,14 +41,18 @@ public class DishResource {
         this.dishService = dishService;
     }
 
-    @GET 
-    public List<DishResponse> findAll(@QueryParam("region") Region region){
+    @GET
+    public List<DishResponse> findAll(
+            @QueryParam("region") Region region, 
+            @QueryParam("page") @DefaultValue("0") @Min(0) int page, 
+            @QueryParam("size") @DefaultValue("10") @Min(1) @Max(100) int size
+    ){
 
         if (region != null) {
-            return  dishService.findByRegion(region);
+            return  dishService.findByRegion(region, page, size);
         }
         
-        return dishService.findAll();
+        return dishService.findAll(page, size);
     }
 
     @GET 

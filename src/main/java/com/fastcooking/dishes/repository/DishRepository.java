@@ -8,9 +8,9 @@ import com.fastcooking.dishes.entity.Region;
 
 public interface  DishRepository {
     
-    List<Dish> findAll();
     Optional<Dish> findById(Long id);
     Dish save(Dish dish);      
     boolean deleteById(Long id);
-    List<Dish> findByRegion(Region region);
+    List<Dish> findAll(int page, int size);
+    List<Dish> findByRegion(Region region, int page, int size);
 }

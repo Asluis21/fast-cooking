@@ -44,24 +44,6 @@ public class JdbcDishRepository implements DishRepository{
         }
     }
 
-    @Override
-    public List<Dish> findAll() {
-        String sql = "SELECT id, name, description, region, preparation_time FROM dish ORDER BY id";
-
-        try (Connection c = ds.getConnection();
-            PreparedStatement ps = c.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();) {
-            
-            List<Dish> list = new ArrayList<>();
-            while (rs.next()) { 
-                list.add(map(rs));
-            }
-            return list;
-        } catch (SQLException e) {
-            throw new RuntimeException("Error finding dishes", e);
-        }
-    }
-
     private Dish map(ResultSet rs) throws SQLException{
         return new Dish(rs.getLong("id"), 
             rs.getString("name"), 
@@ -154,36 +136,61 @@ public class JdbcDishRepository implements DishRepository{
         }
     }
 
-	@Override
-	public List<Dish> findByRegion(Region region) {
+    @Override
+    public List<Dish> findAll(int page, int size) {
         
-        String queryFindByRegion = "SELECT id, name, description, region, preparation_time FROM dish WHERE region = ? ORDER BY id";
+        String sql = "SELECT id, name, description, region, preparation_time FROM dish ORDER BY id LIMIT ? OFFSET ?";
+
+        try (
+            Connection c = ds.getConnection();
+            PreparedStatement ps = c.prepareStatement(sql);
+        ) {
+
+            ps.setInt(1, size);
+            ps.setLong(2, (long) page * size);
+            
+            ResultSet rs = ps.executeQuery();
+            
+            List<Dish> dishs = new ArrayList<>();
+
+            while (rs.next()) {
+                dishs.add(map(rs));
+            }
+
+            return dishs;
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Error finding dishes", e);
+        }
+    }
+
+    @Override
+    public List<Dish> findByRegion(Region region, int page, int size) {
+        String queryFindByRegion = "SELECT id, name, description, region, preparation_time FROM dish WHERE region = ? ORDER BY id LIMIT ? OFFSET ?";
 
         try (
             Connection c = ds.getConnection();
             PreparedStatement ps = c.prepareStatement(queryFindByRegion);
         ) {
+            
             ps.setString(1, region.name());
+            ps.setInt(2, size);
 
-            try (ResultSet rs = ps.executeQuery();) {
-    
-                List<Dish> dishes = new ArrayList<>();
-                while (rs.next()) {
-                    dishes.add(map(rs));
-                }
-                
-                return dishes;
-                
-            } catch (SQLException e) {
-                throw new NoSuchElementException("Dishes from " + region +" not found");
+            ps.setLong(3, (long) page * size);
+
+            ResultSet rs = ps.executeQuery();
+            
+            List<Dish> dishes = new ArrayList<>();
+            while (rs.next()) {
+                dishes.add(map(rs));
             }
             
-
-
+            return dishes;
+            
         } catch (SQLException e) {
             throw new RuntimeException("Error finding dishes by region", e);
         }
-	}
+    }
 
     
 }
