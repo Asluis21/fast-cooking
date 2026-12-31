@@ -3,6 +3,7 @@ package com.fastcooking.dishes.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,13 +48,17 @@ class DishServiceImplTest {
                 Region.SIERRA, 
                 480
             ));
-        }
+            
+            id = ++lastId; 
 
-		@Override
-		public List<Dish> findAll() {
-			// TODO Auto-generated method stub
-			throw new UnsupportedOperationException("Unimplemented method 'findAll'");
-		}
+            dishes.put(id, new Dish(
+                id,
+                "Papa a la huancaina", 
+                "Papa herbida acompañada con una crema a base de leche y aji amarillo", 
+                Region.COSTA, 
+                40
+            ));
+        }
 
 		@Override
 		public Optional<Dish> findById(Long id) {
@@ -88,15 +93,29 @@ class DishServiceImplTest {
             return removedDish != null;
 		}
 
-		@Override
-		public List<Dish> findByRegion(Region region) {
-			
+        @Override
+        public List<Dish> findAll(int page, int size) {
+            
             return dishes
                 .values()
                 .stream()
-                .filter(d -> d.getRegion() == region)
+                .sorted(Comparator.comparing(Dish::getId))
+                .skip(size * page)
+                .limit(size)
                 .toList();
-		}
+        }
+
+        @Override
+        public List<Dish> findByRegion(Region region, int page, int size) {
+            return dishes
+                .values()
+                .stream()
+                .sorted(Comparator.comparing(Dish::getId))
+                .filter(d -> d.getRegion() == region)
+                .skip(size * page)
+                .limit(size)
+                .toList();
+        }
 
     }
 
@@ -212,16 +231,28 @@ class DishServiceImplTest {
     }
 
     @Test
-    void findByRegionReturnFilteredDishes(){
-
+    void findAllWithPaginationReturnSelectedDishes(){
+        
         DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
 
-        List<DishResponse> dishes = dishService.findByRegion(Region.SIERRA);
+        List<DishResponse> dishes = dishService.findAll(0,2);
+        List<DishResponse> secondDishPage = dishService.findAll(1,2);
 
-        assertEquals(1, dishes.size());
+        assertEquals(2, dishes.size());
+        assertEquals(2, dishes.get(1).id());
+        assertEquals(1, secondDishPage.size());
+    }
+    
+    @Test
+    void findByRegionWithPaginationReturnSelectedDishes(){
+        
+        DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
 
-        for (DishResponse dishResponse : dishes) {
-            assertEquals(Region.SIERRA, dishResponse.region());
-        }
+        List<DishResponse> dishes = dishService.findByRegion(Region.COSTA,0,2);
+        List<DishResponse> secondDishPage = dishService.findByRegion(Region.COSTA,1,2);
+
+        assertEquals(2, dishes.size());
+        assertEquals(3, dishes.get(1).id());
+        assertEquals(0, secondDishPage.size());
     }
 }
