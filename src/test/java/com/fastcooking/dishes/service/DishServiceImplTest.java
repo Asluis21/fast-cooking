@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import com.fastcooking.dishes.dto.DishRequest;
 import com.fastcooking.dishes.dto.DishResponse;
+import com.fastcooking.dishes.dto.PageResponse;
 import com.fastcooking.dishes.entity.Dish;
 import com.fastcooking.dishes.entity.Region;
 import com.fastcooking.dishes.repository.DishRepository;
@@ -115,6 +116,23 @@ class DishServiceImplTest {
                 .skip(size * page)
                 .limit(size)
                 .toList();
+        }
+
+        @Override
+        public long count() {
+            return dishes
+                .values()
+                .size();
+
+        }
+
+        @Override
+        public long countByRegion(Region region) {
+            return dishes
+                .values()
+                .stream()
+                .filter(d -> d.getRegion() == region)
+                .count();
         }
 
     }
@@ -235,12 +253,16 @@ class DishServiceImplTest {
         
         DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
 
-        List<DishResponse> dishes = dishService.findAll(0,2);
-        List<DishResponse> secondDishPage = dishService.findAll(1,2);
+        PageResponse<DishResponse> dishes = dishService.findAll(0,2);
+        PageResponse<DishResponse> secondDishPage = dishService.findAll(1,2);
 
-        assertEquals(2, dishes.size());
-        assertEquals(2, dishes.get(1).id());
-        assertEquals(1, secondDishPage.size());
+        assertEquals(2, dishes.content().size());
+        assertEquals(2, dishes.content().get(1).id());
+        assertEquals(1, secondDishPage.content().size());
+        
+        // Pages
+        assertEquals(3, dishes.totalElements());
+        assertEquals(2, dishes.totalPages());
     }
     
     @Test
@@ -248,11 +270,17 @@ class DishServiceImplTest {
         
         DishService dishService = new DishServiceImpl(new InMemoryDishRepository());
 
-        List<DishResponse> dishes = dishService.findByRegion(Region.COSTA,0,2);
-        List<DishResponse> secondDishPage = dishService.findByRegion(Region.COSTA,1,2);
+        PageResponse<DishResponse> dishes = dishService.findByRegion(Region.COSTA,0,2);
+        PageResponse<DishResponse> secondDishPage = dishService.findByRegion(Region.COSTA,1,2);
 
-        assertEquals(2, dishes.size());
-        assertEquals(3, dishes.get(1).id());
-        assertEquals(0, secondDishPage.size());
+        assertEquals(2, dishes.content().size());
+        assertEquals(3, dishes.content().get(1).id());
+        assertEquals(0, secondDishPage.content().size());
+
+        // Pages
+        assertEquals(2, dishes.totalElements());
+        assertEquals(1, dishes.totalPages());
     }
+
+    
 }

@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import com.fastcooking.dishes.dto.DishRequest;
 import com.fastcooking.dishes.dto.DishResponse;
+import com.fastcooking.dishes.dto.PageResponse;
 import com.fastcooking.dishes.entity.Dish;
 import com.fastcooking.dishes.entity.Region;
 import com.fastcooking.dishes.mapper.DishMapper;
@@ -59,23 +60,32 @@ public class DishServiceImpl implements DishService{
     }
 
     @Override
-    public List<DishResponse> findAll(int page, int size) {
+    public PageResponse<DishResponse> findAll(int page, int size) {
         
-        return dishRepository
+        List<DishResponse> dishResponses = dishRepository
             .findAll(page, size)
             .stream()
             .map(DishMapper::toResponse)
             .toList();
+
+        long totalDishes = dishRepository.count();
+        long totalPages = (totalDishes + size - 1) / size;
+
+        return new PageResponse<DishResponse>(dishResponses, page, size, totalDishes, totalPages);
     }
 
     @Override
-    public List<DishResponse> findByRegion(Region region, int page, int size) {
+    public PageResponse<DishResponse> findByRegion(Region region, int page, int size) {
         
-        return dishRepository
+        List<DishResponse> dishResponses = dishRepository
             .findByRegion(region, page, size)
             .stream()
             .map(DishMapper::toResponse)
             .toList();
+
+        long totalDishes = dishRepository.countByRegion(region);
+        long totalPages = (totalDishes + size - 1) / size;
+
+        return new PageResponse<DishResponse>(dishResponses, page, size, totalDishes, totalPages);
     }
-    
 }

@@ -192,5 +192,56 @@ public class JdbcDishRepository implements DishRepository{
         }
     }
 
+    @Override
+    public long count() {
+
+        String sql = "SELECT COUNT(*) FROM dish";
+
+        try (
+            Connection c = ds.getConnection();
+            PreparedStatement ps = c.prepareStatement(sql);
+        ) {
+            
+            try (ResultSet rs = ps.executeQuery();) {
+    
+                if (rs.next()) {
+                    return rs.getLong(1);
+                }
+                
+                throw new RuntimeException("There are not any results");
+
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Error counting dishes", e);
+        }
+    }
+
+    @Override
+    public long countByRegion(Region region) {
+        
+        String sql = "SELECT COUNT(*) FROM dish WHERE region = ?";
+        
+        try (
+            Connection connection = ds.getConnection();
+            PreparedStatement ps = connection.prepareStatement(sql);
+        ) {
+            ps.setString(1, region.name());
+
+            try (ResultSet rs = ps.executeQuery();) {
+    
+                if (rs.next()) {
+                    return rs.getLong(1);
+                }
+                
+                throw new RuntimeException("There are not any count by region: " + region.name());
+
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Error counting dishes with region: " + region.name(), e);
+        }
+    }
+
     
 }
