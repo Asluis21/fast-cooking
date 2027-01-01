@@ -1,10 +1,10 @@
 package com.fastcooking.dishes.resource;
 
 import java.net.URI;
-import java.util.List;
 
 import com.fastcooking.dishes.dto.DishRequest;
 import com.fastcooking.dishes.dto.DishResponse;
+import com.fastcooking.dishes.dto.PageResponse;
 import com.fastcooking.dishes.entity.Region;
 import com.fastcooking.dishes.service.DishService;
 
@@ -42,7 +42,7 @@ public class DishResource {
     }
 
     @GET
-    public List<DishResponse> findAll(
+    public PageResponse<DishResponse> findAll(
             @QueryParam("region") Region region, 
             @QueryParam("page") @DefaultValue("0") @Min(0) int page, 
             @QueryParam("size") @DefaultValue("10") @Min(1) @Max(100) int size

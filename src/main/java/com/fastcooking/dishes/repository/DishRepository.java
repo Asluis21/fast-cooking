@@ -13,4 +13,6 @@ public interface  DishRepository {
     boolean deleteById(Long id);
     List<Dish> findAll(int page, int size);
     List<Dish> findByRegion(Region region, int page, int size);
+    long count();
+    long countByRegion(Region region);
 }
